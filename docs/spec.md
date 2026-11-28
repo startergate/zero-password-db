@@ -93,7 +93,7 @@
 3. `www.` + 등록 도메인 (`www.coupang.com`)
 
 - 다단계 접미사 목록은 공개 접미사 목록(PSL) 전체가 아니라 대상 사이트에 필요한 일부만 `src/domain.ts`에 둔다.
-- IP 주소, 단일 라벨(`localhost`), 비 ASCII 입력은 매칭하지 않는다.
+- IP 주소, 단일 라벨(`localhost`), 비 ASCII 입력은 매칭하지 않는다. `normalizeDomain`이 `null`을 돌려주므로 lite는 API에 요청하지 않는다. 마지막 라벨이 숫자뿐이면 IP 주소로 본다(숫자뿐인 최상위 도메인은 없음).
 
 ### 3.5 수록 대상
 
