@@ -14,12 +14,15 @@ const MULTI_LABEL_SUFFIXES = new Set([
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
 
 // Lowercases a host name and drops a trailing dot. Returns null for anything that is not a host name
-// with at least two labels (paths, ports, "..", single labels like "localhost" and non-ASCII input).
+// with at least two labels (paths, ports, "..", single labels like "localhost", non-ASCII input
+// and IP addresses).
 export const normalizeDomain = (input: string): string | null => {
     const domain = input.trim().toLowerCase().replace(/\.$/, '')
     if (domain.length > 253) return null
     const labels = domain.split('.')
     if (labels.length < 2 || !labels.every((label) => LABEL.test(label))) return null
+    // No top-level domain is all digits, so this is an IPv4 address (IPv6 already fails on ":")
+    if (/^[0-9]+$/.test(labels.at(-1)!)) return null
     return domain
 }
 
@@ -34,9 +37,9 @@ export const candidateDomains = (input: string): string[] => {
     const domain = normalizeDomain(input)
     if (!domain) return []
     const labels = domain.split('.')
-    // IPv4 addresses and hosts that are (or sit above) a public suffix have no parents to try
+    // Hosts that are (or sit above) a public suffix have no parents to try
     const minLabels = registrableLabelCount(labels)
-    if (/^[0-9]+$/.test(labels.at(-1)!) || labels.length < minLabels) return [domain]
+    if (labels.length < minLabels) return [domain]
     const candidates: string[] = []
     for (let i = 0; labels.length - i >= minLabels; i++) candidates.push(labels.slice(i).join('.'))
     const www = `www.${candidates.at(-1)}`
