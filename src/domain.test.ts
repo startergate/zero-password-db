@@ -24,6 +24,14 @@ test("does not go above a multi-label public suffix", () => {
     expect(candidateDomains("co.kr")).toEqual(["co.kr"])
 })
 
-test("does not split IP addresses", () => {
-    expect(candidateDomains("192.168.0.1")).toEqual(["192.168.0.1"])
+test("rejects IP addresses", () => {
+    for (const input of ["192.168.0.1", "127.0.0.1", "8.8.8.8.", "[::1]", "::1", "a.b.123"]) {
+        expect(normalizeDomain(input)).toBeNull()
+        expect(candidateDomains(input)).toEqual([])
+    }
+})
+
+test("accepts host names with digits outside the last label", () => {
+    expect(normalizeDomain("123.example.com")).toBe("123.example.com")
+    expect(normalizeDomain("11st.co.kr")).toBe("11st.co.kr")
 })
